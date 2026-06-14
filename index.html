@@ -1,0 +1,336 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Seven tools, seven worlds</title>
+<meta name="description" content="Seven quick, useful browser tools — each with its own look." />
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;600;700;800&family=Space+Grotesk:wght@400;500;600&display=swap" rel="stylesheet" />
+<style>
+  :root{
+    --bg:#F7F8FB; --surface:#FFFFFF; --ink:#09090B; --ink-2:#3F3F46; --ink-3:#71717A;
+    --accent:#1F44FF; --border:#E7E8EE;
+    --r:18px; --pill:999px;
+    --sh: 6px 6px 16px rgba(30,40,80,.06), -6px -6px 16px rgba(255,255,255,.9);
+    --sh-press: inset 3px 3px 8px rgba(30,40,80,.06), inset -3px -3px 8px rgba(255,255,255,.9);
+    --amb-1:rgba(150,180,255,.22); --amb-2:rgba(198,170,255,.20); --amb-3:rgba(155,222,210,.18);
+  }
+  body.dark{
+    --bg:#07070A; --surface:#141417; --ink:#F4F4F5; --ink-2:#A1A1AA; --ink-3:#71717A;
+    --accent:#8EA2FF; --border:#26262C;
+    --sh: 6px 6px 18px rgba(0,0,0,.55), -4px -4px 14px rgba(255,255,255,.03);
+    --sh-press: inset 3px 3px 8px rgba(0,0,0,.6), inset -3px -3px 8px rgba(255,255,255,.03);
+    --amb-1:rgba(60,90,200,.20); --amb-2:rgba(110,80,190,.18); --amb-3:rgba(40,120,120,.16);
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{background:var(--bg);color:var(--ink);font-family:"Space Grotesk",system-ui,sans-serif;
+    -webkit-font-smoothing:antialiased;line-height:1.6;transition:background-color .55s ease,color .55s ease;overflow-x:hidden}
+  /* calming ambient background (always on, gentle breathing) */
+  body::before{content:"";position:fixed;inset:-15%;z-index:0;pointer-events:none;
+    background:
+      radial-gradient(38% 46% at 16% 20%, var(--amb-1), transparent 62%),
+      radial-gradient(42% 44% at 84% 26%, var(--amb-2), transparent 62%),
+      radial-gradient(50% 50% at 50% 96%, var(--amb-3), transparent 60%);
+    animation:breathe 16s ease-in-out infinite;transition:background .55s ease}
+  /* per-card hover glow / perspective (sits above ambient) */
+  body::after{content:"";position:fixed;inset:-10%;z-index:0;pointer-events:none;opacity:0;
+    background:radial-gradient(55% 55% at var(--gx,50%) var(--gy,30%), var(--gc,transparent) 0%, transparent 60%);
+    transition:opacity .5s ease, transform .6s ease;transform:scale(1)}
+  body.glow::after{opacity:1;transform:scale(1.05)}
+  @keyframes breathe{0%,100%{transform:scale(1) translateY(0)}50%{transform:scale(1.06) translateY(-1.2%)}}
+  .wrap{position:relative;z-index:1;max-width:980px;margin:0 auto;padding:0 24px}
+  h1,h2,h3{font-family:"Archivo",system-ui,sans-serif;letter-spacing:-.02em;line-height:1.1}
+  a{color:inherit;text-decoration:none}
+
+  /* slim top meta row */
+  .topbar{display:flex;align-items:center;justify-content:flex-end;padding:22px 0 0}
+  .topbar-meta{font-size:12px;color:var(--ink-3);letter-spacing:.04em}
+  /* abstract name orb — lives in its own hero column so it can never overlap the headline */
+  .markwrap{position:relative;display:inline-block}
+  .mark{position:relative;width:64px;height:64px;border:none;background:transparent;cursor:pointer;padding:0;display:grid;place-items:center}
+  .mark .orb{width:56px;height:56px;background:conic-gradient(from 0deg,#6a8dff,#9a7bff,#ff8fc7,#6a8dff);
+    animation:spin 9s linear infinite, blob 7s ease-in-out infinite;
+    border-radius:42% 58% 56% 44%/48% 42% 58% 52%;box-shadow:0 8px 26px rgba(122,110,200,.42)}
+  .mark::after{content:"";position:absolute;inset:5px;border-radius:50%;
+    background:radial-gradient(circle at 32% 28%,rgba(255,255,255,.9),transparent 44%);pointer-events:none;mix-blend-mode:screen}
+  .mark .ring{position:absolute;inset:0;border-radius:50%;animation:pulse 2.8s ease-out infinite}
+  .mk-hint{display:block;margin-top:14px;font-size:11px;letter-spacing:.18em;text-transform:uppercase;color:var(--ink-3);animation:fadehint 6s ease forwards}
+  @keyframes spin{to{transform:rotate(360deg)}}
+  @keyframes blob{0%,100%{border-radius:42% 58% 56% 44%/48% 42% 58% 52%}50%{border-radius:58% 42% 44% 56%/52% 58% 42% 48%}}
+  @keyframes pulse{0%{box-shadow:0 0 0 0 rgba(122,110,200,.32)}100%{box-shadow:0 0 0 16px rgba(122,110,200,0)}}
+  @keyframes fadehint{0%,65%{opacity:1}100%{opacity:0}}
+
+  /* liquid glass card — opens downward inside the orb's own column (never near the headline) */
+  .glass{position:absolute;top:calc(100% + 14px);left:0;width:252px;text-align:left;padding:20px 22px;border-radius:22px;
+    opacity:0;pointer-events:none;transform:translateY(-8px) scale(.97);
+    background:rgba(255,255,255,.22);border:1px solid rgba(255,255,255,.6);
+    backdrop-filter:blur(22px) saturate(180%);-webkit-backdrop-filter:blur(22px) saturate(180%);
+    box-shadow:0 18px 50px rgba(20,20,40,.22),inset 0 1px 0 rgba(255,255,255,.7);
+    transition:opacity .42s ease, transform .42s cubic-bezier(.2,.9,.3,1.2);overflow:hidden;z-index:20}
+  body.dark .glass{background:rgba(40,40,55,.32);border-color:rgba(255,255,255,.2);box-shadow:0 20px 60px rgba(0,0,0,.6),inset 0 1px 0 rgba(255,255,255,.22)}
+  .glass::before{content:"";position:absolute;top:-60%;left:-30%;width:55%;height:220%;transform:rotate(18deg);
+    background:linear-gradient(90deg,transparent,rgba(255,255,255,.4),transparent);animation:sheen 4.8s ease-in-out infinite}
+  @keyframes sheen{0%,100%{left:-40%}50%{left:120%}}
+  .markwrap:hover .glass,.markwrap:focus-within .glass{opacity:1;transform:translateY(0) scale(1)}
+  .glass .g-name{font-family:"Archivo";font-weight:700;font-size:22px;color:var(--ink)}
+  .glass .g-role{font-size:14px;color:var(--ink-2);margin:2px 0 14px}
+  .glass .g-row{display:flex;align-items:center;gap:9px;font-size:13px;color:var(--ink-2);margin-top:7px}
+  .glass .g-row svg{width:15px;height:15px;color:var(--accent);flex:none}
+
+  /* hero — orb column + headline column, side by side (no overlap) */
+  .hero{display:grid;grid-template-columns:240px 1fr;gap:40px;align-items:center;padding:52px 0 44px}
+  .hero-left{align-self:start;padding-top:6px}
+  .hero-right{text-align:left}
+  h1{font-size:clamp(44px,7.4vw,92px);font-weight:800;letter-spacing:-.035em}
+  h1 .b{color:var(--accent)}
+  .role{font-size:clamp(16px,2.2vw,19px);color:var(--ink-2);margin:20px 0 32px;max-width:480px}
+  .cta-row{display:flex;gap:12px;justify-content:flex-start;flex-wrap:wrap}
+  @media(max-width:760px){
+    .hero{grid-template-columns:1fr;gap:22px;padding:36px 0 40px;text-align:center;justify-items:center}
+    .hero-right{text-align:center}
+    .cta-row{justify-content:center}
+    .glass{position:fixed;top:96px;left:50%;width:min(300px,90vw);transform:translateX(-50%) translateY(-8px) scale(.97)}
+    .markwrap:hover .glass,.markwrap:focus-within .glass{transform:translateX(-50%) translateY(0) scale(1)}
+  }
+  .pill{display:inline-flex;align-items:center;gap:8px;font-weight:500;font-size:15px;
+    padding:13px 26px;border-radius:var(--pill);background:var(--surface);box-shadow:var(--sh);
+    border:1px solid transparent;cursor:pointer;transition:transform .2s ease, box-shadow .2s ease}
+  .pill:hover{transform:translateY(-1px)}
+  .pill:active{box-shadow:var(--sh-press);transform:translateY(0)}
+  .pill.primary{background:var(--accent);color:#fff;box-shadow:0 8px 22px rgba(31,68,255,.34)}
+
+  /* ── agency-bold additions ── */
+  .kicker{display:inline-block;font-family:"Archivo";font-weight:700;font-size:12px;letter-spacing:.16em;
+    text-transform:uppercase;color:var(--accent);margin-bottom:14px}
+  .fullbleed{position:relative;width:100vw;left:50%;transform:translateX(-50%)}
+  .statement{padding:30px 0 4px}
+  .statement .rule{width:72px;height:9px;background:var(--accent);border-radius:999px;margin-bottom:24px}
+  .statement p{font-family:"Archivo";font-weight:800;letter-spacing:-.032em;line-height:1.02;
+    font-size:clamp(34px,6.2vw,72px)}
+  .statement .b{color:var(--accent)}
+  .statement small{display:block;font-family:"Space Grotesk";font-weight:400;font-size:15px;
+    color:var(--ink-3);margin-top:20px;max-width:50ch}
+  .marquee{background:var(--ink);color:var(--bg);overflow:hidden;padding:20px 0;margin:48px 0;
+    transition:background .55s ease,color .55s ease}
+  .marquee-track{display:inline-flex;white-space:nowrap;will-change:transform;animation:scroll 28s linear infinite;
+    font-family:"Archivo";font-weight:800;text-transform:uppercase;font-size:clamp(22px,3.4vw,38px);letter-spacing:0}
+  .marquee-track .grp{display:inline-flex;align-items:center}
+  .marquee-track span{padding:0 22px}
+  .marquee-track .star{color:var(--accent);opacity:1;padding:0}
+  .marquee:hover .marquee-track{animation-play-state:paused}
+  @keyframes scroll{from{transform:translateX(0)}to{transform:translateX(-50%)}}
+  .cta-band{margin:80px 0 0;padding:clamp(40px,6vw,66px) 32px;border-radius:28px;background:var(--ink);color:var(--bg);
+    text-align:center;transition:background .55s ease,color .55s ease}
+  .cta-band .cta-k{font-family:"Archivo";font-weight:700;font-size:12px;letter-spacing:.18em;text-transform:uppercase;color:var(--accent)}
+  .cta-band h2{font-size:clamp(34px,6vw,70px);font-weight:800;letter-spacing:-.03em;line-height:1.0;margin:14px 0 28px;color:var(--bg)}
+  .cta-band .pill{background:var(--bg);color:var(--ink);box-shadow:0 10px 30px rgba(0,0,0,.25)}
+
+  .sec-head{display:flex;align-items:baseline;justify-content:space-between;margin:48px 0 22px;gap:16px;flex-wrap:wrap}
+  .sec-head h2{font-size:30px;font-weight:700;flex:none;white-space:nowrap;letter-spacing:-.02em}
+  .sec-head span{font-size:13px;color:var(--ink-3)}
+
+  .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(232px,1fr));gap:20px;perspective:1300px}
+  .card{position:relative;display:flex;flex-direction:column;background:var(--surface);
+    border-radius:var(--r);padding:22px;box-shadow:var(--sh);transform-style:preserve-3d;
+    transition:transform .3s cubic-bezier(.2,.7,.3,1), box-shadow .3s ease;overflow:hidden}
+  .card .ic{width:46px;height:46px;border-radius:14px;display:flex;align-items:center;justify-content:center;
+    background:var(--bg);box-shadow:var(--sh-press);color:var(--accent);margin-bottom:16px;transition:background .55s}
+  .card .ic svg{width:22px;height:22px}
+  .card h3{font-size:18px;font-weight:600}
+  .card p{font-size:13.5px;color:var(--ink-2);margin:6px 0 16px;min-height:42px}
+  .tag{align-self:flex-start;font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:var(--ink-3);
+    background:var(--bg);padding:5px 12px;border-radius:var(--pill);box-shadow:var(--sh-press);transition:background .55s}
+  .card .go{position:absolute;top:22px;right:22px;color:var(--ink-3);opacity:0;transform:translateX(-4px);transition:.25s}
+  .card:hover .go{opacity:1;transform:translateX(0)}
+
+  .idea{margin:84px 0 0;background:var(--surface);border-radius:26px;box-shadow:var(--sh);
+    padding:44px;display:grid;grid-template-columns:1.35fr 1fr;gap:40px;align-items:center}
+  .idea .k{font-size:12px;letter-spacing:.2em;text-transform:uppercase;color:var(--accent);font-weight:600}
+  .idea h2{font-size:clamp(24px,3.4vw,34px);font-weight:700;margin:14px 0 14px;line-height:1.12}
+  .idea p{color:var(--ink-2);font-size:15px;max-width:440px}
+  .idea-styles{display:flex;flex-direction:column;gap:9px}
+  .style-line{display:flex;align-items:center;gap:14px;padding:11px 16px;border-radius:13px;box-shadow:var(--sh-press);background:var(--bg);transition:background .55s}
+  .style-line .dot{width:13px;height:13px;border-radius:50%;flex:none;box-shadow:0 1px 4px rgba(0,0,0,.22)}
+  .style-line b{font-weight:600;font-size:13.5px}
+  .style-line small{margin-left:auto;color:var(--ink-3);font-size:12px}
+  @media(max-width:760px){.idea{grid-template-columns:1fr;padding:32px;gap:28px}}
+
+  footer{margin:60px 0 80px;text-align:center;color:var(--ink-3);font-size:14px}
+  footer a{color:var(--ink);font-weight:500;border-bottom:1px solid var(--border);padding-bottom:1px}
+  .foot-links{display:flex;gap:20px;justify-content:center;margin-bottom:16px}
+  @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <nav class="topbar">
+    <span class="topbar-meta">Seven tools · no sign-ups</span>
+  </nav>
+
+  <header class="hero">
+    <div class="hero-left">
+      <div class="markwrap">
+        <button class="mark" id="mark" aria-label="Hover for details about Arnab Kar — also switches to dark mode">
+          <span class="ring" aria-hidden="true"></span>
+          <span class="orb" aria-hidden="true"></span>
+        </button>
+        <div class="glass" role="dialog" aria-label="About Arnab Kar">
+          <div class="g-name">Arnab Kar</div>
+          <div class="g-role">Designer &amp; developer</div>
+          <div class="g-row"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/></svg> bonnykar2@gmail.com</div>
+          <div class="g-row"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 21s-7-5.2-7-11a7 7 0 0 1 14 0c0 5.8-7 11-7 11Z"/><circle cx="12" cy="10" r="2.5"/></svg> India · open to work</div>
+          <div class="g-row"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 13a8 8 0 0 1 8-8 8 8 0 0 1 8 8M2 17h20"/></svg> Building small, sharp tools</div>
+        </div>
+      </div>
+      <span class="mk-hint" aria-hidden="true">hover · or tap me</span>
+    </div>
+    <div class="hero-right">
+      <span class="kicker">A portfolio that actually does things</span>
+      <h1>Seven tools,<br><span class="b">seven worlds</span>.</h1>
+      <p class="role">Single-purpose, instant utilities — each dressed in a completely different design language. Open one. It works.</p>
+      <div class="cta-row">
+        <a class="pill primary" href="#tools">Explore the tools</a>
+        <a class="pill" href="#contact">Get in touch</a>
+      </div>
+    </div>
+  </header>
+
+  <section class="statement">
+    <div class="rule"></div>
+    <p>No mock-ups.<br>No case studies.<br><span class="b">Seven real tools</span> you can use right now.</p>
+    <small>Each one opens, works, and downloads — entirely in your browser. Nothing uploaded, nothing to install.</small>
+  </section>
+
+  <div class="marquee fullbleed" aria-hidden="true">
+    <div class="marquee-track">
+      <div class="grp"><span>Unit Shift</span><span class="star">✳</span><span>Pass Forge</span><span class="star">✳</span><span>QR Snap</span><span class="star">✳</span><span>Palette Lens</span><span class="star">✳</span><span>Pixel Press</span><span class="star">✳</span><span>Format Flip</span><span class="star">✳</span><span>Focus Timer</span><span class="star">✳</span></div>
+      <div class="grp"><span>Unit Shift</span><span class="star">✳</span><span>Pass Forge</span><span class="star">✳</span><span>QR Snap</span><span class="star">✳</span><span>Palette Lens</span><span class="star">✳</span><span>Pixel Press</span><span class="star">✳</span><span>Format Flip</span><span class="star">✳</span><span>Focus Timer</span><span class="star">✳</span></div>
+    </div>
+  </div>
+
+  <section id="tools">
+    <div class="sec-head">
+      <h2>The tools</h2>
+      <span>seven styles · seven jobs · all run in your browser</span>
+    </div>
+    <div class="grid" id="grid">
+
+      <a class="card" href="tools/convert.html" data-gx="18%" data-gy="22%" data-gc="rgba(106,141,255,.30)" data-tilt="rotateX(7deg) rotateY(-9deg)">
+        <span class="go"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M7 17L17 7M17 7H8M17 7v9"/></svg></span>
+        <div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M7 10h14l-4-4M17 14H3l4 4" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+        <h3>Unit Shift</h3>
+        <p>Length, weight, temperature &amp; data — convert units instantly.</p>
+        <span class="tag">Glassmorphism</span>
+      </a>
+
+      <a class="card" href="tools/passforge.html" data-gx="82%" data-gy="20%" data-gc="rgba(91,108,255,.28)" data-tilt="rotateX(7deg) rotateY(9deg)">
+        <span class="go"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M7 17L17 7M17 7H8M17 7v9"/></svg></span>
+        <div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><circle cx="8" cy="15" r="4"/><path d="M10.8 12.2 19 4M16 7l2 2M14 9l2 2" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+        <h3>Pass Forge</h3>
+        <p>Generate strong passwords with a soft, tactile slider &amp; toggles.</p>
+        <span class="tag">Neumorphism</span>
+      </a>
+
+      <a class="card" href="tools/qrsnap.html" data-gx="50%" data-gy="4%" data-gc="rgba(245,46,154,.24)" data-tilt="rotateX(-6deg) rotateY(0deg)">
+        <span class="go"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M7 17L17 7M17 7H8M17 7v9"/></svg></span>
+        <div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><path d="M14 14h3v3M21 14v.01M14 21h3M21 18v3" stroke-linecap="round"/></svg></div>
+        <h3>QR Snap</h3>
+        <p>Turn any link or text into a QR code, then download it. Bold &amp; loud.</p>
+        <span class="tag">Brutalism</span>
+      </a>
+
+      <a class="card" href="tools/palette.html" data-gx="16%" data-gy="80%" data-gc="rgba(160,107,255,.30)" data-tilt="rotateX(-7deg) rotateY(-9deg)">
+        <span class="go"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M7 17L17 7M17 7H8M17 7v9"/></svg></span>
+        <div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M12 3a9 9 0 1 0 0 18c1.1 0 2-.9 2-2 0-.5-.2-1-.5-1.3-.3-.4-.5-.8-.5-1.2 0-1 .8-1.8 1.8-1.8H16a5 5 0 0 0 5-5c0-3.9-4-6.5-9-6.5Z"/><circle cx="7.5" cy="10.5" r="1"/><circle cx="12" cy="7.5" r="1"/><circle cx="16.5" cy="10.5" r="1"/></svg></div>
+        <h3>Palette Lens</h3>
+        <p>Drop in a photo and pull out its colour palette — copy any swatch.</p>
+        <span class="tag">Claymorphism</span>
+      </a>
+
+      <a class="card" href="tools/pixelpress.html" data-gx="84%" data-gy="56%" data-gc="rgba(45,196,170,.26)" data-tilt="rotateX(6deg) rotateY(8deg)">
+        <span class="go"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M7 17L17 7M17 7H8M17 7v9"/></svg></span>
+        <div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="m21 15-5-5L5 21" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+        <h3>Pixel Press</h3>
+        <p>Convert &amp; compress any image — resize, shrink the file, download.</p>
+        <span class="tag">Aurora</span>
+      </a>
+
+      <a class="card" href="tools/formatflip.html" data-gx="30%" data-gy="90%" data-gc="rgba(214,158,46,.24)" data-tilt="rotateX(-6deg) rotateY(-6deg)">
+        <span class="go"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M7 17L17 7M17 7H8M17 7v9"/></svg></span>
+        <div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M9 3H4v18h16V8l-5-5H9z" stroke-linejoin="round"/><path d="M14 3v5h5M8 13h8M8 17h5" stroke-linecap="round"/></svg></div>
+        <h3>Format Flip</h3>
+        <p>Convert data files — CSV, XLSX, XLS, Parquet, JSON, XML, TXT.</p>
+        <span class="tag">Skeuomorphic</span>
+      </a>
+
+      <a class="card" href="tools/timer.html" data-gx="84%" data-gy="86%" data-gc="rgba(111,140,255,.26)" data-tilt="rotateX(-7deg) rotateY(9deg)">
+        <span class="go"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M7 17L17 7M17 7H8M17 7v9"/></svg></span>
+        <div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><circle cx="12" cy="13" r="8"/><path d="M12 13V9M9 2h6" stroke-linecap="round"/></svg></div>
+        <h3>Focus Timer</h3>
+        <p>A calm Pomodoro countdown with ambient sound. Dark &amp; quiet.</p>
+        <span class="tag">Dark immersive</span>
+      </a>
+
+    </div>
+  </section>
+
+  <section class="idea">
+    <div>
+      <span class="k">The idea</span>
+      <h2>One job each.<br>A different world each.</h2>
+      <p>Most utilities hide inside cluttered apps. These seven are the opposite — instant, single-purpose, and a little delightful. Each wears its own design language, so the collection doubles as a small study in UI. Everything runs in your browser; nothing is uploaded.</p>
+    </div>
+    <div class="idea-styles">
+      <div class="style-line"><span class="dot" style="background:linear-gradient(135deg,#9ec5ff,#c8b6ff)"></span><b>Glass</b><small>Unit Shift</small></div>
+      <div class="style-line"><span class="dot" style="background:#5b6cff"></span><b>Soft-UI</b><small>Pass Forge</small></div>
+      <div class="style-line"><span class="dot" style="background:#f5f000;border:1px solid #000"></span><b>Brutalist</b><small>QR Snap</small></div>
+      <div class="style-line"><span class="dot" style="background:#a06bff"></span><b>Clay</b><small>Palette Lens</small></div>
+      <div class="style-line"><span class="dot" style="background:linear-gradient(135deg,#2dc4aa,#7ad0ff)"></span><b>Aurora</b><small>Pixel Press</small></div>
+      <div class="style-line"><span class="dot" style="background:#d69e2e"></span><b>Paper</b><small>Format Flip</small></div>
+      <div class="style-line"><span class="dot" style="background:#0a0a0c"></span><b>Dark</b><small>Focus Timer</small></div>
+    </div>
+  </section>
+
+  <section class="cta-band" id="contact">
+    <p class="cta-k">Got something in mind?</p>
+    <h2>Let's build something<br>small &amp; sharp.</h2>
+    <a class="pill" href="mailto:bonnykar2@gmail.com">Start a conversation</a>
+  </section>
+
+  <footer>
+    <div class="foot-links">
+      <a href="mailto:bonnykar2@gmail.com">Email</a>
+      <a href="#">GitHub</a>
+      <a href="#">LinkedIn</a>
+    </div>
+    <p>Built by Arnab Kar · 2026</p>
+  </footer>
+</div>
+
+<script>
+  const mark=document.getElementById('mark'), markwrap=mark.closest('.markwrap');
+  const goDark=()=>document.body.classList.add('dark'), goLight=()=>document.body.classList.remove('dark');
+  markwrap.addEventListener('mouseenter',goDark);
+  markwrap.addEventListener('mouseleave',goLight);
+  mark.addEventListener('focus',goDark);
+  mark.addEventListener('blur',goLight);
+  // on mobile the detail card is a fixed overlay; dismiss it when the user scrolls away
+  window.addEventListener('scroll',()=>{ if(document.activeElement===mark) mark.blur(); },{passive:true});
+
+  const body=document.body, grid=document.getElementById('grid');
+  document.querySelectorAll('.card').forEach(card=>{
+    card.addEventListener('mouseenter',()=>{
+      body.style.setProperty('--gx',card.dataset.gx);
+      body.style.setProperty('--gy',card.dataset.gy);
+      body.style.setProperty('--gc',card.dataset.gc);
+      body.classList.add('glow');
+      card.style.transform=`translateY(-6px) ${card.dataset.tilt}`;
+    });
+    card.addEventListener('mouseleave',()=>{ card.style.transform=''; });
+  });
+  grid.addEventListener('mouseleave',()=>body.classList.remove('glow'));
+</script>
+</body>
+</html>

@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Unit Shift — Soft Tools</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+<style>
+  :root{--accent:#fff;--ink:#0b1437}
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{min-height:100vh;font-family:"Inter",system-ui,sans-serif;color:var(--ink);
+    background:linear-gradient(140deg,#9fbce9 0%,#aea7dc 50%,#cabcd8 100%);
+    background-attachment:fixed;display:flex;flex-direction:column;align-items:center;padding:28px 18px 60px}
+  body::before{content:"";position:fixed;inset:0;pointer-events:none;
+    background:radial-gradient(circle at 16% 18%,rgba(255,255,255,.42),transparent 42%),radial-gradient(circle at 84% 82%,rgba(255,255,255,.28),transparent 44%);
+    animation:driftcalm 18s ease-in-out infinite}
+  @keyframes driftcalm{0%,100%{transform:translate3d(0,0,0) scale(1)}50%{transform:translate3d(0,-1.5%,0) scale(1.04)}}
+  .glass{position:relative;background:rgba(255,255,255,.16);border:1px solid rgba(255,255,255,.4);
+    border-radius:24px;backdrop-filter:blur(22px) saturate(160%);-webkit-backdrop-filter:blur(22px) saturate(160%);
+    box-shadow:0 12px 40px rgba(31,38,135,.25),inset 0 1px 0 rgba(255,255,255,.5)}
+  .top{width:100%;max-width:520px;display:flex;justify-content:space-between;align-items:center;margin-bottom:22px}
+  .back{display:inline-flex;align-items:center;gap:7px;color:#fff;font-size:14px;font-weight:500;
+    padding:9px 16px;border-radius:999px}
+  .back svg{width:16px;height:16px}
+  .brand{color:#fff;font-weight:600;font-size:14px;opacity:.85;letter-spacing:.04em}
+  .panel{width:100%;max-width:520px;padding:30px}
+  h1{color:#fff;font-size:30px;font-weight:700;letter-spacing:-.02em}
+  .sub{color:rgba(255,255,255,.8);font-size:15px;margin:6px 0 24px}
+
+  .tabs{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:22px}
+  .tab{flex:1;min-width:84px;text-align:center;color:#fff;font-weight:500;font-size:14px;cursor:pointer;
+    padding:11px 8px;border-radius:14px;border:1px solid rgba(255,255,255,.28);transition:.2s}
+  .tab.active{background:rgba(255,255,255,.9);color:#5b3fb0;border-color:transparent;box-shadow:0 6px 16px rgba(0,0,0,.12)}
+
+  .row{display:flex;flex-direction:column;gap:8px;margin-bottom:16px}
+  label{color:rgba(255,255,255,.85);font-size:13px;font-weight:500;letter-spacing:.02em}
+  .field{display:flex;gap:10px}
+  input,select{font-family:inherit;font-size:18px;color:#fff;font-weight:500;
+    background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.35);border-radius:14px;
+    padding:14px 16px;outline:none;transition:.2s}
+  input{flex:2;width:100%}
+  select{flex:1;cursor:pointer;-webkit-appearance:none;appearance:none;
+    background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='14' fill='none' stroke='white' stroke-width='2'%3E%3Cpath d='M3 5l4 4 4-4'/%3E%3C/svg%3E");
+    background-repeat:no-repeat;background-position:right 14px center;padding-right:36px}
+  input:focus,select:focus{border-color:#fff;background:rgba(255,255,255,.22)}
+  input::placeholder{color:rgba(255,255,255,.55)}
+  select option{color:#222}
+
+  .swap{display:flex;justify-content:center;margin:-4px 0 4px}
+  .swap button{background:rgba(255,255,255,.2);border:1px solid rgba(255,255,255,.4);color:#fff;
+    width:42px;height:42px;border-radius:50%;display:flex;align-items:center;justify-content:center;cursor:pointer;transition:.25s}
+  .swap button:hover{transform:rotate(180deg);background:rgba(255,255,255,.32)}
+  .swap svg{width:18px;height:18px}
+
+  .result{margin-top:22px;padding:22px;border-radius:18px;background:rgba(255,255,255,.92);text-align:center}
+  .result .out{font-size:34px;font-weight:700;color:#3d2b73;letter-spacing:-.02em;word-break:break-all}
+  .result .eq{font-size:13px;color:#7a6fb0;margin-top:6px}
+  @media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+  <div class="top">
+    <a class="back glass" href="../index.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M15 18l-6-6 6-6" stroke-linecap="round" stroke-linejoin="round"/></svg> Back</a>
+    <span class="brand">UNIT SHIFT</span>
+  </div>
+
+  <div class="panel glass">
+    <h1>Unit Shift</h1>
+    <p class="sub">Pick a category, type a number — the answer updates as you go.</p>
+
+    <div class="tabs" id="tabs"></div>
+
+    <div class="row">
+      <label>From</label>
+      <div class="field">
+        <input id="amount" type="number" inputmode="decimal" value="1" />
+        <select id="from"></select>
+      </div>
+    </div>
+
+    <div class="swap"><button id="swap" aria-label="Swap units"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M7 10h14l-4-4M17 14H3l4 4" stroke-linecap="round" stroke-linejoin="round"/></svg></button></div>
+
+    <div class="row">
+      <label>To</label>
+      <div class="field">
+        <select id="to" style="flex:1"></select>
+      </div>
+    </div>
+
+    <div class="result">
+      <div class="out" id="out">1</div>
+      <div class="eq" id="eq"></div>
+    </div>
+  </div>
+
+<script>
+const CATS = {
+  Length: { base:"m", units:{ Millimetre:0.001, Centimetre:0.01, Metre:1, Kilometre:1000, Inch:0.0254, Foot:0.3048, Yard:0.9144, Mile:1609.344 } },
+  Weight: { base:"g", units:{ Milligram:0.001, Gram:1, Kilogram:1000, Tonne:1e6, Ounce:28.3495, Pound:453.592, Stone:6350.29 } },
+  Data:   { base:"B", units:{ Bit:0.125, Byte:1, Kilobyte:1024, Megabyte:1048576, Gigabyte:1073741824, Terabyte:1099511627776 } },
+  Speed:  { base:"mps", units:{ "Metre/sec":1, "Km/hour":0.277778, "Mile/hour":0.44704, Knot:0.514444, "Foot/sec":0.3048 } },
+};
+const TEMP = ["Celsius","Fahrenheit","Kelvin"];
+let cat = "Length";
+
+const tabsEl=document.getElementById('tabs'), fromEl=document.getElementById('from'),
+      toEl=document.getElementById('to'), amtEl=document.getElementById('amount'),
+      outEl=document.getElementById('out'), eqEl=document.getElementById('eq');
+
+function fmt(n){ if(!isFinite(n)) return "—";
+  const a=Math.abs(n);
+  if(a!==0 && (a<1e-4||a>=1e9)) return n.toExponential(4).replace(/e/,'e');
+  return parseFloat(n.toFixed(6)).toLocaleString(undefined,{maximumFractionDigits:6}); }
+
+function buildTabs(){
+  tabsEl.innerHTML="";
+  [...Object.keys(CATS),"Temperature"].forEach(name=>{
+    const b=document.createElement('div'); b.className="tab"+(name===cat?" active":""); b.textContent=name;
+    b.onclick=()=>{cat=name;buildTabs();buildUnits();calc();}; tabsEl.appendChild(b);
+  });
+}
+function unitList(){ return cat==="Temperature"?TEMP:Object.keys(CATS[cat].units); }
+function buildUnits(){
+  const list=unitList();
+  [fromEl,toEl].forEach((sel,i)=>{ sel.innerHTML="";
+    list.forEach(u=>{ const o=document.createElement('option');o.value=u;o.textContent=u;sel.appendChild(o);}); });
+  fromEl.selectedIndex=0; toEl.selectedIndex=Math.min(1,list.length-1);
+}
+function toBase(v,u){ if(cat!=="Temperature") return v*CATS[cat].units[u];
+  if(u==="Celsius")return v; if(u==="Fahrenheit")return (v-32)*5/9; return v-273.15; }
+function fromBase(c,u){ if(cat!=="Temperature") return c/CATS[cat].units[u];
+  if(u==="Celsius")return c; if(u==="Fahrenheit")return c*9/5+32; return c+273.15; }
+function calc(){
+  const v=parseFloat(amtEl.value); if(isNaN(v)){outEl.textContent="—";eqEl.textContent="";return;}
+  const res=fromBase(toBase(v,fromEl.value),toEl.value);
+  outEl.textContent=fmt(res);
+  eqEl.textContent=`${fmt(v)} ${fromEl.value} = ${fmt(res)} ${toEl.value}`;
+}
+document.getElementById('swap').onclick=()=>{const a=fromEl.value;fromEl.value=toEl.value;toEl.value=a;calc();};
+[amtEl].forEach(e=>e.addEventListener('input',calc));
+[fromEl,toEl].forEach(e=>e.addEventListener('change',calc));
+buildTabs();buildUnits();calc();
+</script>
+</body>
+</html>

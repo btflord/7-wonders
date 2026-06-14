@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Pass Forge — Soft Tools</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@500&display=swap" rel="stylesheet" />
+<style>
+  :root{
+    --bg:#e6e9f0; --ink:#3d4663; --muted:#8a93b2; --accent:#5b6cff;
+    --dark:rgba(163,177,198,.6); --light:rgba(255,255,255,.9);
+    --out: 6px 6px 14px var(--dark), -6px -6px 14px var(--light);
+    --in: inset 5px 5px 10px var(--dark), inset -5px -5px 10px var(--light);
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{min-height:100vh;background:var(--bg);color:var(--ink);
+    font-family:"Plus Jakarta Sans",system-ui,sans-serif;display:flex;flex-direction:column;align-items:center;padding:28px 18px 60px}
+  .top{width:100%;max-width:480px;display:flex;justify-content:space-between;align-items:center;margin-bottom:26px}
+  .back{display:inline-flex;align-items:center;gap:7px;font-size:14px;font-weight:600;color:var(--ink);
+    padding:11px 18px;border-radius:999px;background:var(--bg);box-shadow:var(--out);cursor:pointer;transition:.15s}
+  .back:active{box-shadow:var(--in)}
+  .back svg{width:16px;height:16px}
+  .brand{font-weight:700;font-size:13px;letter-spacing:.12em;color:var(--muted)}
+
+  .card{width:100%;max-width:480px;background:var(--bg);border-radius:32px;box-shadow:var(--out);padding:34px}
+  h1{font-size:28px;font-weight:700;letter-spacing:-.02em}
+  .sub{color:var(--muted);font-size:14px;margin:6px 0 26px}
+
+  .out-box{display:flex;align-items:center;gap:12px;border-radius:18px;box-shadow:var(--in);padding:18px 18px;margin-bottom:8px}
+  .pw{flex:1;font-family:"JetBrains Mono",monospace;font-size:18px;font-weight:500;color:var(--ink);word-break:break-all;letter-spacing:.5px}
+  .iconbtn{width:42px;height:42px;flex:none;border:none;border-radius:14px;background:var(--bg);box-shadow:var(--out);
+    color:var(--ink);display:flex;align-items:center;justify-content:center;cursor:pointer;transition:.12s}
+  .iconbtn:active{box-shadow:var(--in)}
+  .iconbtn svg{width:18px;height:18px}
+  .meter{display:flex;gap:6px;margin:14px 0 26px}
+  .meter i{flex:1;height:7px;border-radius:999px;box-shadow:var(--in);transition:.25s}
+  .meter i.on{box-shadow:none}
+  .strength-label{font-size:13px;font-weight:600;margin-left:auto}
+
+  .ctrl{margin-bottom:22px}
+  .ctrl .lab{display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;font-size:14px;font-weight:600}
+  .ctrl .lab span:last-child{font-family:"JetBrains Mono",monospace;color:var(--accent);font-size:16px}
+  input[type=range]{-webkit-appearance:none;appearance:none;width:100%;height:14px;border-radius:999px;
+    background:var(--bg);box-shadow:var(--in);outline:none}
+  input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:28px;height:28px;border-radius:50%;
+    background:var(--accent);box-shadow:3px 3px 8px var(--dark),-3px -3px 8px var(--light);cursor:pointer;transition:transform .12s}
+  input[type=range]::-webkit-slider-thumb:active{transform:scale(.92)}
+  input[type=range]::-moz-range-thumb{width:28px;height:28px;border:none;border-radius:50%;background:var(--accent);cursor:pointer}
+
+  .toggles{display:flex;flex-direction:column;gap:14px}
+  .toggle{display:flex;align-items:center;justify-content:space-between;padding:14px 18px;border-radius:16px;box-shadow:var(--out);cursor:pointer}
+  .toggle .t-name{font-size:14px;font-weight:600}
+  .toggle .t-name small{display:block;font-weight:400;color:var(--muted);font-size:12px;margin-top:1px}
+  .sw{width:52px;height:30px;border-radius:999px;box-shadow:var(--in);position:relative;flex:none;transition:.25s}
+  .sw::after{content:"";position:absolute;top:4px;left:4px;width:22px;height:22px;border-radius:50%;
+    background:var(--bg);box-shadow:2px 2px 5px var(--dark),-2px -2px 5px var(--light);transition:.25s}
+  .toggle.on .sw{box-shadow:inset 0 0 0 100px var(--accent)}
+  .toggle.on .sw::after{left:26px;background:#fff}
+
+  .forge{width:100%;margin-top:28px;border:none;border-radius:18px;background:var(--bg);box-shadow:var(--out);
+    padding:18px;font-family:inherit;font-size:16px;font-weight:700;color:var(--accent);cursor:pointer;transition:.12s;letter-spacing:.03em}
+  .forge:active{box-shadow:var(--in)}
+  @media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+  <div class="top">
+    <a class="back" href="../index.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M15 18l-6-6 6-6" stroke-linecap="round" stroke-linejoin="round"/></svg> Back</a>
+    <span class="brand">PASS FORGE</span>
+  </div>
+
+  <div class="card">
+    <h1>Pass Forge</h1>
+    <p class="sub">Soft, tactile controls. Nothing leaves your device.</p>
+
+    <div class="out-box">
+      <span class="pw" id="pw">··········</span>
+      <button class="iconbtn" id="copy" aria-label="Copy password"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/></svg></button>
+    </div>
+    <div class="meter">
+      <i id="m0"></i><i id="m1"></i><i id="m2"></i><i id="m3"></i>
+      <span class="strength-label" id="slabel"></span>
+    </div>
+
+    <div class="ctrl">
+      <div class="lab"><span>Length</span><span id="lenval">16</span></div>
+      <input type="range" id="len" min="6" max="40" value="16" step="1" />
+    </div>
+
+    <div class="toggles" id="toggles">
+      <div class="toggle on" data-k="upper"><div class="t-name">Uppercase <small>A — Z</small></div><div class="sw"></div></div>
+      <div class="toggle on" data-k="lower"><div class="t-name">Lowercase <small>a — z</small></div><div class="sw"></div></div>
+      <div class="toggle on" data-k="number"><div class="t-name">Numbers <small>0 — 9</small></div><div class="sw"></div></div>
+      <div class="toggle on" data-k="symbol"><div class="t-name">Symbols <small>!@#$%&amp;*</small></div><div class="sw"></div></div>
+    </div>
+
+    <button class="forge" id="forge">Forge new password</button>
+  </div>
+
+<script>
+const SETS={upper:"ABCDEFGHIJKLMNOPQRSTUVWXYZ",lower:"abcdefghijklmnopqrstuvwxyz",number:"0123456789",symbol:"!@#$%^&*()-_=+[]{};:,.?"};
+const lenEl=document.getElementById('len'),lenVal=document.getElementById('lenval'),pwEl=document.getElementById('pw');
+const opts={upper:true,lower:true,number:true,symbol:true};
+
+function rand(max){const a=new Uint32Array(1);crypto.getRandomValues(a);return a[0]%max;}
+function generate(){
+  let pool="",guaranteed=[];
+  Object.keys(opts).forEach(k=>{ if(opts[k]){pool+=SETS[k];guaranteed.push(SETS[k][rand(SETS[k].length)]);} });
+  if(!pool){pwEl.textContent="pick a set →";meter(0);return;}
+  const len=+lenEl.value, chars=[...guaranteed];
+  for(let i=guaranteed.length;i<len;i++) chars.push(pool[rand(pool.length)]);
+  for(let i=chars.length-1;i>0;i--){const j=rand(i+1);[chars[i],chars[j]]=[chars[j],chars[i]];}
+  pwEl.textContent=chars.slice(0,len).join('');
+  scoreStrength(len);
+}
+function scoreStrength(len){
+  let variety=Object.values(opts).filter(Boolean).length;
+  let s=0; if(len>=8)s++; if(len>=14)s++; if(variety>=3)s++; if(len>=20&&variety>=3)s++;
+  meter(s);
+}
+function meter(s){
+  const colors=["#ff6b6b","#ffa94d","#69db7c","#5b6cff"];
+  const labels=["Weak","Fair","Good","Strong"];
+  for(let i=0;i<4;i++){const el=document.getElementById('m'+i);
+    if(i<s){el.classList.add('on');el.style.background=colors[Math.min(s-1,3)];}
+    else{el.classList.remove('on');el.style.background="";}}
+  document.getElementById('slabel').textContent=s?labels[Math.min(s-1,3)]:"";
+  document.getElementById('slabel').style.color=s?colors[Math.min(s-1,3)]:"";
+}
+lenEl.addEventListener('input',()=>{lenVal.textContent=lenEl.value;generate();});
+document.querySelectorAll('.toggle').forEach(t=>{
+  t.addEventListener('click',()=>{
+    const k=t.dataset.k; const on=t.classList.contains('on');
+    if(on && Object.values(opts).filter(Boolean).length===1) return;
+    t.classList.toggle('on'); opts[k]=!on; generate();
+  });
+});
+document.getElementById('forge').addEventListener('click',generate);
+document.getElementById('copy').addEventListener('click',async()=>{
+  const txt=pwEl.textContent; if(!txt||txt.includes('pick'))return;
+  try{await navigator.clipboard.writeText(txt);
+    const b=document.getElementById('copy');b.style.color="#5b6cff";setTimeout(()=>b.style.color="",900);}catch(e){}
+});
+generate();
+</script>
+</body>
+</html>

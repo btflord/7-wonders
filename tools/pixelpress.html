@@ -1,0 +1,192 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Pixel Press — Soft Tools</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link href="https://fonts.googleapis.com/css2?family=Sora:wght@400;500;600;700&display=swap" rel="stylesheet" />
+<style>
+  :root{--ink:#10243a;--muted:#5c7287;--accent:#0ea5a5;--card:rgba(255,255,255,.62);--line:rgba(16,36,58,.1)}
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{min-height:100vh;font-family:"Sora",system-ui,sans-serif;color:var(--ink);background:#eaf3f4;
+    display:flex;flex-direction:column;align-items:center;padding:26px 18px 60px;overflow-x:hidden}
+  /* aurora */
+  body::before{content:"";position:fixed;inset:-20%;z-index:0;pointer-events:none;filter:blur(40px);
+    background:
+      radial-gradient(32% 40% at 20% 24%, rgba(45,196,170,.55), transparent 60%),
+      radial-gradient(34% 40% at 80% 20%, rgba(122,168,255,.5), transparent 60%),
+      radial-gradient(40% 44% at 70% 82%, rgba(180,140,255,.42), transparent 60%),
+      radial-gradient(38% 42% at 24% 78%, rgba(120,230,210,.42), transparent 60%);
+    animation:aurora 18s ease-in-out infinite}
+  @keyframes aurora{0%,100%{transform:translate(0,0) scale(1)}33%{transform:translate(2%,-2%) scale(1.06)}66%{transform:translate(-2%,1%) scale(1.03)}}
+  .stage{position:relative;z-index:1;width:100%;max-width:560px}
+  .top{display:flex;justify-content:space-between;align-items:center;margin-bottom:22px}
+  .back{display:inline-flex;align-items:center;gap:7px;font-size:14px;font-weight:500;color:var(--ink);
+    padding:10px 16px;border-radius:999px;background:var(--card);border:1px solid rgba(255,255,255,.7);backdrop-filter:blur(14px)}
+  .back svg{width:16px;height:16px}
+  .brand{font-weight:600;font-size:13px;letter-spacing:.1em;color:var(--muted)}
+
+  .card{background:var(--card);border:1px solid rgba(255,255,255,.7);border-radius:26px;padding:30px;
+    backdrop-filter:blur(22px) saturate(150%);-webkit-backdrop-filter:blur(22px) saturate(150%);box-shadow:0 20px 60px rgba(20,60,80,.16)}
+  h1{font-size:30px;font-weight:700;letter-spacing:-.02em}
+  .sub{color:var(--muted);font-size:15px;margin:6px 0 24px}
+
+  .drop{border:1.5px dashed rgba(16,36,58,.25);border-radius:20px;background:rgba(255,255,255,.4);
+    padding:38px 20px;text-align:center;cursor:pointer;transition:.2s}
+  .drop:hover,.drop.drag{background:rgba(255,255,255,.7);border-color:var(--accent)}
+  .drop .ic{width:58px;height:58px;border-radius:50%;margin:0 auto 14px;background:var(--accent);display:flex;align-items:center;justify-content:center;box-shadow:0 8px 20px rgba(14,165,165,.4)}
+  .drop .ic svg{width:26px;height:26px;color:#fff}
+  .drop b{display:block;font-size:16px}
+  .drop small{color:var(--muted)}
+
+  .work{display:none;margin-top:6px}
+  .work.show{display:block}
+  .preview{display:flex;gap:18px;align-items:center;margin-bottom:22px}
+  .preview img{width:120px;height:120px;object-fit:cover;border-radius:16px;background:#fff;box-shadow:0 8px 20px rgba(20,60,80,.18);flex:none}
+  .stats{font-size:13px;color:var(--muted);line-height:1.9}
+  .stats .row{display:flex;gap:10px;justify-content:space-between}
+  .stats b{color:var(--ink);font-weight:600}
+  .stats .save{color:var(--accent);font-weight:600}
+
+  .ctrl{margin-bottom:18px}
+  .ctrl .lab{display:flex;justify-content:space-between;font-size:13px;font-weight:500;margin-bottom:9px}
+  .ctrl .lab span:last-child{color:var(--accent);font-weight:600}
+  input[type=range]{-webkit-appearance:none;appearance:none;width:100%;height:6px;border-radius:999px;background:rgba(16,36,58,.14);outline:none}
+  input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:20px;height:20px;border-radius:50%;background:var(--accent);cursor:pointer;box-shadow:0 2px 6px rgba(14,165,165,.5)}
+  input[type=range]::-moz-range-thumb{width:20px;height:20px;border:none;border-radius:50%;background:var(--accent);cursor:pointer}
+  .seg{display:flex;gap:8px}
+  .seg button{flex:1;font-family:inherit;font-size:13px;font-weight:500;color:var(--ink);padding:10px;border-radius:12px;
+    border:1px solid var(--line);background:rgba(255,255,255,.5);cursor:pointer;transition:.15s}
+  .seg button.on{background:var(--accent);color:#fff;border-color:transparent}
+  .qhide{opacity:.4;pointer-events:none}
+
+  .actions{display:flex;gap:12px;margin-top:24px}
+  .btn{flex:1;font-family:inherit;font-size:15px;font-weight:600;padding:15px;border-radius:15px;border:none;cursor:pointer;transition:.15s}
+  .btn.dl{background:var(--accent);color:#fff;box-shadow:0 10px 24px rgba(14,165,165,.4)}
+  .btn.dl:active{transform:scale(.98)}
+  .btn.again{background:rgba(255,255,255,.6);color:var(--ink);border:1px solid var(--line)}
+  .err{color:#c0392b;font-size:13px;margin-top:12px;display:none}
+  @media (prefers-reduced-motion:reduce){body::before{animation:none}}
+</style>
+</head>
+<body>
+  <div class="stage">
+    <div class="top">
+      <a class="back" href="../index.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M15 18l-6-6 6-6" stroke-linecap="round" stroke-linejoin="round"/></svg> Back</a>
+      <span class="brand">PIXEL PRESS</span>
+    </div>
+
+    <div class="card">
+      <h1>Pixel Press</h1>
+      <p class="sub">Convert &amp; compress any image. Resize, shrink the file, download — all on your device.</p>
+
+      <div class="drop" id="drop">
+        <div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 16V4m0 0L8 8m4-4l4 4M4 20h16" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+        <b>Drop an image here</b>
+        <small>PNG · JPG · WebP · GIF · BMP — or click to choose</small>
+      </div>
+      <input type="file" id="file" accept="image/*" hidden />
+
+      <div class="work" id="work">
+        <div class="preview">
+          <img id="thumb" alt="Preview" />
+          <div class="stats">
+            <div class="row"><span>Original</span><b id="oInfo">—</b></div>
+            <div class="row"><span>New</span><b id="nInfo">—</b></div>
+            <div class="row"><span>Saved</span><span class="save" id="saved">—</span></div>
+          </div>
+        </div>
+
+        <div class="ctrl">
+          <div class="lab"><span>Output format</span><span></span></div>
+          <div class="seg" id="fmt">
+            <button data-f="image/jpeg" class="on">JPEG</button>
+            <button data-f="image/webp">WebP</button>
+            <button data-f="image/png">PNG</button>
+          </div>
+        </div>
+
+        <div class="ctrl" id="qBox">
+          <div class="lab"><span>Quality</span><span id="qVal">80%</span></div>
+          <input type="range" id="quality" min="10" max="100" value="80" step="1" />
+        </div>
+
+        <div class="ctrl">
+          <div class="lab"><span>Resolution scale</span><span id="sVal">100%</span></div>
+          <input type="range" id="scale" min="10" max="100" value="100" step="5" />
+        </div>
+
+        <div class="actions">
+          <button class="btn again" id="again">New image</button>
+          <button class="btn dl" id="dl">Download</button>
+        </div>
+        <div class="err" id="err"></div>
+      </div>
+    </div>
+  </div>
+
+<script>
+const $=id=>document.getElementById(id);
+const drop=$('drop'),file=$('file'),work=$('work'),thumb=$('thumb'),err=$('err');
+let img=null, origName='image', origSize=0, fmt='image/jpeg', outBlob=null, renderSeq=0;
+
+drop.onclick=()=>file.click();
+$('again').onclick=()=>file.click();
+file.onchange=e=>{ if(e.target.files[0]) load(e.target.files[0]); };
+['dragover','dragenter'].forEach(ev=>drop.addEventListener(ev,e=>{e.preventDefault();drop.classList.add('drag');}));
+['dragleave','drop'].forEach(ev=>drop.addEventListener(ev,e=>{e.preventDefault();drop.classList.remove('drag');}));
+drop.addEventListener('drop',e=>{const f=e.dataTransfer.files[0];if(f)load(f);});
+
+function human(b){ if(b<1024)return b+' B'; if(b<1048576)return (b/1024).toFixed(1)+' KB'; return (b/1048576).toFixed(2)+' MB'; }
+
+function load(f){
+  err.style.display='none';
+  if(!f.type.startsWith('image/')){ showErr('That doesn’t look like an image file.'); return; }
+  origName=f.name.replace(/\.[^.]+$/,'')||'image'; origSize=f.size;
+  const url=URL.createObjectURL(f); const im=new Image();
+  im.onload=()=>{ img=im; work.classList.add('show'); drop.style.display='none'; render(); };
+  im.onerror=()=>showErr('Your browser can’t decode this image type. Try PNG, JPG or WebP.');
+  im.src=url;
+}
+function showErr(m){ err.textContent=m; err.style.display='block'; }
+
+document.querySelectorAll('#fmt button').forEach(b=>b.onclick=()=>{
+  document.querySelectorAll('#fmt button').forEach(x=>x.classList.remove('on'));
+  b.classList.add('on'); fmt=b.dataset.f;
+  $('qBox').classList.toggle('qhide', fmt==='image/png');
+  render();
+});
+$('quality').oninput=()=>{ $('qVal').textContent=$('quality').value+'%'; render(); };
+$('scale').oninput=()=>{ $('sVal').textContent=$('scale').value+'%'; render(); };
+
+function render(){
+  if(!img) return;
+  const seq=++renderSeq;
+  const scale=+$('scale').value/100, q=+$('quality').value/100;
+  const w=Math.max(1,Math.round(img.naturalWidth*scale)), h=Math.max(1,Math.round(img.naturalHeight*scale));
+  const cv=document.createElement('canvas'); cv.width=w; cv.height=h;
+  const ctx=cv.getContext('2d'); ctx.imageSmoothingQuality='high';
+  if(fmt==='image/jpeg'){ ctx.fillStyle='#fff'; ctx.fillRect(0,0,w,h); }
+  ctx.drawImage(img,0,0,w,h);
+  cv.toBlob(blob=>{
+    if(seq!==renderSeq) return; // a newer render superseded this one
+    if(!blob){ showErr('Could not encode to this format in your browser.'); return; }
+    outBlob=blob;
+    thumb.src=URL.createObjectURL(blob);
+    $('oInfo').textContent=`${img.naturalWidth}×${img.naturalHeight} · ${human(origSize)}`;
+    $('nInfo').textContent=`${w}×${h} · ${human(blob.size)}`;
+    const diff=origSize-blob.size, pct=origSize?Math.round(diff/origSize*100):0;
+    $('saved').textContent = diff>0 ? `${pct}% smaller (−${human(diff)})` : `${Math.abs(pct)}% larger`;
+    $('saved').style.color = diff>0 ? 'var(--accent)' : '#c0392b';
+  }, fmt, fmt==='image/png'?undefined:q);
+}
+
+$('dl').onclick=()=>{
+  if(!outBlob) return;
+  const ext=fmt==='image/jpeg'?'jpg':fmt==='image/webp'?'webp':'png';
+  const a=document.createElement('a'); a.href=URL.createObjectURL(outBlob); a.download=`${origName}-pressed.${ext}`; a.click();
+};
+</script>
+</body>
+</html>

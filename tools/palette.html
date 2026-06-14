@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Palette Lens — Soft Tools</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link href="https://fonts.googleapis.com/css2?family=Quicksand:wght@500;600;700&display=swap" rel="stylesheet" />
+<style>
+  :root{
+    --bg:#f3ebff; --ink:#4a2f7a; --muted:#9a82c4; --accent:#a06bff; --card:#fbf7ff;
+    --clay: 10px 10px 22px rgba(150,110,220,.28), -8px -8px 20px rgba(255,255,255,.9), inset 3px 3px 6px rgba(255,255,255,.7), inset -5px -5px 10px rgba(150,110,220,.18);
+    --clay-sm: 6px 6px 14px rgba(150,110,220,.25), -5px -5px 12px rgba(255,255,255,.9), inset 2px 2px 5px rgba(255,255,255,.7), inset -3px -3px 7px rgba(150,110,220,.16);
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{min-height:100vh;background:var(--bg);color:var(--ink);
+    font-family:"Quicksand",system-ui,sans-serif;font-weight:600;display:flex;flex-direction:column;align-items:center;padding:28px 18px 60px}
+  .top{width:100%;max-width:520px;display:flex;justify-content:space-between;align-items:center;margin-bottom:26px}
+  .back{display:inline-flex;align-items:center;gap:7px;font-size:14px;font-weight:700;color:var(--ink);
+    padding:12px 20px;border-radius:999px;background:var(--card);box-shadow:var(--clay-sm);cursor:pointer}
+  .back svg{width:16px;height:16px}
+  .brand{font-weight:700;font-size:14px;color:var(--muted);letter-spacing:.04em}
+
+  .card{width:100%;max-width:520px;background:var(--card);border-radius:34px;box-shadow:var(--clay);padding:34px}
+  h1{font-size:30px;font-weight:700;letter-spacing:-.01em}
+  .sub{color:var(--muted);font-size:15px;margin:6px 0 26px}
+
+  .drop{border-radius:28px;background:var(--bg);box-shadow:var(--clay);padding:40px 24px;text-align:center;cursor:pointer;transition:.2s}
+  .drop:hover{transform:translateY(-2px)}
+  .drop.drag{box-shadow:var(--clay-sm);background:#ece0ff}
+  .drop .upic{width:64px;height:64px;border-radius:50%;margin:0 auto 16px;background:var(--accent);
+    display:flex;align-items:center;justify-content:center;box-shadow:6px 6px 14px rgba(150,110,220,.4),inset -3px -3px 8px rgba(0,0,0,.15),inset 3px 3px 8px rgba(255,255,255,.4)}
+  .drop .upic svg{width:28px;height:28px;color:#fff}
+  .drop b{display:block;font-size:17px;font-weight:700}
+  .drop small{color:var(--muted);font-weight:600}
+
+  .preview{display:none;margin-top:24px}
+  .preview.show{display:block}
+  .thumb{width:100%;max-height:220px;object-fit:cover;border-radius:24px;box-shadow:var(--clay-sm)}
+  .swatches{display:grid;grid-template-columns:repeat(auto-fit,minmax(84px,1fr));gap:14px;margin-top:22px}
+  .sw{border-radius:22px;padding:14px 10px 12px;cursor:pointer;text-align:center;
+    box-shadow:6px 6px 14px rgba(150,110,220,.25),-4px -4px 10px rgba(255,255,255,.7),inset 2px 2px 6px rgba(255,255,255,.5),inset -4px -4px 8px rgba(0,0,0,.12);transition:.15s}
+  .sw:hover{transform:translateY(-3px)}
+  .sw .chip{height:48px;border-radius:14px;margin-bottom:10px;box-shadow:inset 0 -3px 6px rgba(0,0,0,.18),inset 0 2px 4px rgba(255,255,255,.4)}
+  .sw .hex{font-family:"Quicksand";font-weight:700;font-size:13px;letter-spacing:.02em}
+  .sw .copied{font-size:11px;color:var(--accent);font-weight:700;height:12px}
+  .again{width:100%;margin-top:24px;border:none;border-radius:18px;background:var(--accent);color:#fff;
+    font-family:inherit;font-weight:700;font-size:16px;padding:15px;cursor:pointer;
+    box-shadow:6px 6px 14px rgba(150,110,220,.4),-4px -4px 10px rgba(255,255,255,.6),inset -2px -2px 6px rgba(0,0,0,.18),inset 2px 2px 6px rgba(255,255,255,.35);transition:.15s}
+  .again:active{transform:scale(.98)}
+  @media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+  <div class="top">
+    <a class="back" href="../index.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M15 18l-6-6 6-6" stroke-linecap="round" stroke-linejoin="round"/></svg> Back</a>
+    <span class="brand">PALETTE LENS</span>
+  </div>
+
+  <div class="card">
+    <h1>Palette Lens</h1>
+    <p class="sub">Drop in a photo, get its colours. Tap any swatch to copy the hex.</p>
+
+    <div class="drop" id="drop">
+      <div class="upic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 16V4m0 0L8 8m4-4l4 4M4 20h16" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+      <b>Drop an image here</b>
+      <small>or click to choose · stays on your device</small>
+    </div>
+    <input type="file" id="file" accept="image/*" hidden />
+
+    <div class="preview" id="preview">
+      <img class="thumb" id="thumb" alt="Your image" />
+      <div class="swatches" id="swatches"></div>
+      <button class="again" id="again">Pick another image</button>
+    </div>
+  </div>
+
+<script>
+const drop=document.getElementById('drop'),file=document.getElementById('file'),
+      preview=document.getElementById('preview'),thumb=document.getElementById('thumb'),
+      swEl=document.getElementById('swatches');
+
+drop.onclick=()=>file.click();
+document.getElementById('again').onclick=()=>file.click();
+file.onchange=e=>{ if(e.target.files[0]) load(e.target.files[0]); };
+['dragover','dragenter'].forEach(ev=>drop.addEventListener(ev,e=>{e.preventDefault();drop.classList.add('drag');}));
+['dragleave','drop'].forEach(ev=>drop.addEventListener(ev,e=>{e.preventDefault();drop.classList.remove('drag');}));
+drop.addEventListener('drop',e=>{const f=e.dataTransfer.files[0];if(f&&f.type.startsWith('image/'))load(f);});
+
+function load(f){
+  const url=URL.createObjectURL(f);
+  const img=new Image();
+  img.onload=()=>{ thumb.src=url; extract(img); preview.classList.add('show'); drop.style.display="none"; };
+  img.src=url;
+}
+
+function extract(img){
+  const N=64, cv=document.createElement('canvas');
+  const scale=Math.min(1,N/Math.max(img.width,img.height));
+  cv.width=Math.max(1,Math.round(img.width*scale)); cv.height=Math.max(1,Math.round(img.height*scale));
+  const ctx=cv.getContext('2d'); ctx.drawImage(img,0,0,cv.width,cv.height);
+  const data=ctx.getImageData(0,0,cv.width,cv.height).data;
+  // bucket colours into a coarse grid, count frequency, keep distinct ones
+  const buckets={};
+  for(let i=0;i<data.length;i+=4){
+    const a=data[i+3]; if(a<125) continue;
+    const r=data[i],g=data[i+1],b=data[i+2];
+    const key=(r>>4)+"-"+(g>>4)+"-"+(b>>4);
+    if(!buckets[key]) buckets[key]={r:0,g:0,b:0,n:0};
+    const k=buckets[key]; k.r+=r;k.g+=g;k.b+=b;k.n++;
+  }
+  let arr=Object.values(buckets).map(k=>({r:k.r/k.n,g:k.g/k.n,b:k.b/k.n,n:k.n}));
+  arr.sort((a,b)=>b.n-a.n);
+  // greedily keep colours that are visually distinct
+  const chosen=[];
+  for(const c of arr){
+    if(chosen.length>=6) break;
+    if(chosen.every(o=>dist(o,c)>48)) chosen.push(c);
+  }
+  while(chosen.length<Math.min(6,arr.length)) chosen.push(arr[chosen.length]);
+  render(chosen);
+}
+function dist(a,b){return Math.sqrt((a.r-b.r)**2+(a.g-b.g)**2+(a.b-b.b)**2);}
+function hex(c){return "#"+[c.r,c.g,c.b].map(v=>Math.round(v).toString(16).padStart(2,'0')).join('').toUpperCase();}
+
+function render(cols){
+  swEl.innerHTML="";
+  cols.forEach(c=>{
+    const h=hex(c);
+    const d=document.createElement('div'); d.className="sw";
+    d.innerHTML=`<div class="chip" style="background:${h}"></div><div class="hex">${h}</div><div class="copied"></div>`;
+    d.onclick=async()=>{ try{await navigator.clipboard.writeText(h);
+      d.querySelector('.copied').textContent="copied!";
+      setTimeout(()=>d.querySelector('.copied').textContent="",1100);}catch(e){} };
+    swEl.appendChild(d);
+  });
+}
+</script>
+</body>
+</html>

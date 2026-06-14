@@ -1,0 +1,276 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Format Flip — Soft Tools</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link href="https://fonts.googleapis.com/css2?family=Spectral:wght@500;600;700&family=Courier+Prime:wght@400;700&display=swap" rel="stylesheet" />
+<style>
+  :root{--paper:#fbf6e9;--paper-2:#f3ead2;--ink:#3a3127;--muted:#8a7c63;--accent:#b6602b;--line:#e2d6ba;--rule:#d8c39b}
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{min-height:100vh;font-family:"Spectral",Georgia,serif;color:var(--ink);
+    background:#e7dcc2;
+    background-image:
+      radial-gradient(circle at 12% 18%,rgba(255,255,255,.5),transparent 40%),
+      repeating-linear-gradient(0deg,transparent 0 27px,rgba(120,100,60,.05) 27px 28px);
+    display:flex;flex-direction:column;align-items:center;padding:26px 18px 70px}
+  .stage{width:100%;max-width:580px}
+  .top{display:flex;justify-content:space-between;align-items:center;margin-bottom:18px}
+  .back{display:inline-flex;align-items:center;gap:7px;font-family:"Courier Prime",monospace;font-size:13px;font-weight:700;
+    color:var(--ink);padding:9px 15px;background:var(--paper);border:1px solid var(--rule);border-radius:4px;
+    box-shadow:1px 2px 0 rgba(120,90,50,.25)}
+  .back svg{width:15px;height:15px}
+  .brand{font-family:"Courier Prime",monospace;font-weight:700;font-size:12px;letter-spacing:.14em;color:var(--muted)}
+
+  /* paper sheet with a folder tab */
+  .folder{position:relative;margin-top:14px}
+  .tab{display:inline-block;background:var(--paper-2);border:1px solid var(--rule);border-bottom:none;
+    border-radius:8px 8px 0 0;padding:8px 22px;font-family:"Courier Prime",monospace;font-weight:700;font-size:12px;
+    letter-spacing:.1em;color:var(--accent);transform:translateY(1px);box-shadow:0 -2px 6px rgba(120,90,50,.08)}
+  .sheet{background:var(--paper);border:1px solid var(--rule);border-radius:0 10px 12px 12px;padding:30px;
+    box-shadow:0 16px 40px rgba(90,70,40,.22), inset 0 1px 0 rgba(255,255,255,.6)}
+  h1{font-size:30px;font-weight:700;letter-spacing:-.01em}
+  .sub{color:var(--muted);font-size:15px;margin:4px 0 22px}
+
+  .drop{border:2px dashed var(--rule);border-radius:8px;background:repeating-linear-gradient(0deg,transparent 0 23px,rgba(180,150,90,.07) 23px 24px),var(--paper);
+    padding:32px 20px;text-align:center;cursor:pointer;transition:.18s}
+  .drop:hover,.drop.drag{border-color:var(--accent);background-color:#fdf9ee}
+  .drop .clip{font-size:30px;color:var(--accent);line-height:1}
+  .drop b{display:block;font-size:16px;margin-top:8px}
+  .drop small{color:var(--muted);font-family:"Courier Prime",monospace;font-size:12px}
+
+  .work{display:none;margin-top:4px}
+  .work.show{display:block}
+  .filecard{display:flex;align-items:center;gap:12px;background:var(--paper-2);border:1px solid var(--rule);border-radius:6px;padding:12px 14px;margin-bottom:18px}
+  .stamp{font-family:"Courier Prime",monospace;font-weight:700;font-size:12px;color:#fff;background:var(--accent);
+    padding:6px 9px;border-radius:4px;text-transform:uppercase;transform:rotate(-3deg);box-shadow:1px 1px 0 rgba(0,0,0,.15)}
+  .filemeta{font-size:14px}.filemeta small{display:block;color:var(--muted);font-family:"Courier Prime",monospace;font-size:12px}
+
+  .label{font-family:"Courier Prime",monospace;font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);margin:0 0 10px}
+  .chips{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:20px}
+  .chip{font-family:"Courier Prime",monospace;font-weight:700;font-size:13px;color:var(--ink);background:var(--paper);
+    border:1px solid var(--rule);border-radius:4px;padding:9px 14px;cursor:pointer;transition:.12s;box-shadow:1px 2px 0 rgba(120,90,50,.18)}
+  .chip:hover{background:#fdf9ee}
+  .chip.on{background:var(--accent);color:#fff;border-color:transparent;box-shadow:1px 2px 0 rgba(120,60,20,.35)}
+
+  .peek{border:1px solid var(--rule);border-radius:6px;overflow:auto;margin-bottom:20px;background:#fff}
+  table{border-collapse:collapse;width:100%;font-family:"Courier Prime",monospace;font-size:12px}
+  th,td{border:1px solid var(--line);padding:6px 9px;text-align:left;white-space:nowrap;max-width:160px;overflow:hidden;text-overflow:ellipsis}
+  th{background:var(--paper-2);color:var(--ink);position:sticky;top:0}
+  .peek-foot{font-family:"Courier Prime",monospace;font-size:11px;color:var(--muted);padding:6px 9px;background:var(--paper-2)}
+
+  .actions{display:flex;gap:12px;margin-top:8px}
+  .btn{flex:1;font-family:"Courier Prime",monospace;font-weight:700;font-size:14px;padding:15px;border-radius:6px;cursor:pointer;transition:.12s;letter-spacing:.04em}
+  .btn.dl{background:var(--accent);color:#fff;border:none;box-shadow:0 5px 0 #8a4419}
+  .btn.dl:active{transform:translateY(4px);box-shadow:0 1px 0 #8a4419}
+  .btn.dl:disabled{opacity:.5;box-shadow:0 5px 0 #8a4419;cursor:not-allowed}
+  .btn.again{background:var(--paper);color:var(--ink);border:1px solid var(--rule);box-shadow:1px 2px 0 rgba(120,90,50,.2)}
+  .note{font-family:"Courier Prime",monospace;font-size:12px;margin-top:14px;display:none;padding:10px 12px;border-radius:6px}
+  .note.err{display:block;background:#f7e3da;color:#9a3a16;border:1px solid #e3b59c}
+  .note.ok{display:block;background:#e7f0dc;color:#4a6a22;border:1px solid #c4dba0}
+  @media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+  <div class="stage">
+    <div class="top">
+      <a class="back" href="../index.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M15 18l-6-6 6-6" stroke-linecap="round" stroke-linejoin="round"/></svg> Back</a>
+      <span class="brand">FORMAT FLIP</span>
+    </div>
+
+    <div class="folder">
+      <span class="tab">▾ DATA.CONVERT</span>
+      <div class="sheet">
+        <h1>Format Flip</h1>
+        <p class="sub">Convert tabular data between formats — entirely in your browser, nothing uploaded.</p>
+
+        <div class="drop" id="drop">
+          <div class="clip">🗂</div>
+          <b>Drop a data file here</b>
+          <small>CSV · XLSX · XLS · PARQUET · JSON · XML · TXT</small>
+        </div>
+        <input type="file" id="file" accept=".csv,.tsv,.txt,.xlsx,.xls,.json,.xml,.parquet" hidden />
+
+        <div class="work" id="work">
+          <div class="filecard">
+            <span class="stamp" id="srcStamp">CSV</span>
+            <div class="filemeta"><span id="fname">file.csv</span><small id="fmeta">— rows · — columns</small></div>
+          </div>
+
+          <p class="label">Convert to</p>
+          <div class="chips" id="chips">
+            <span class="chip" data-f="csv">CSV</span>
+            <span class="chip" data-f="xlsx">XLSX</span>
+            <span class="chip" data-f="xls">XLS</span>
+            <span class="chip" data-f="parquet">Parquet</span>
+            <span class="chip" data-f="json">JSON</span>
+            <span class="chip" data-f="xml">XML</span>
+            <span class="chip" data-f="txt">TXT</span>
+          </div>
+
+          <p class="label">Preview</p>
+          <div class="peek" id="peek"></div>
+
+          <div class="actions">
+            <button class="btn again" id="again">New file</button>
+            <button class="btn dl" id="dl" disabled>Convert &amp; download</button>
+          </div>
+          <div class="note" id="note"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+<script type="module">
+  let pqReady=false;
+  try{
+    const [hp, hw] = await Promise.all([
+      import('https://esm.sh/hyparquet'),
+      import('https://esm.sh/hyparquet-writer')
+    ]);
+    window.__pq={ query:hp.parquetQuery, write:hw.parquetWriteBuffer };
+    pqReady=!!(window.__pq.query && window.__pq.write);
+  }catch(e){ console.warn('parquet libs failed',e); }
+  window.__pqReady=pqReady;
+  window.dispatchEvent(new CustomEvent('pqstatus',{detail:pqReady}));
+</script>
+<script>
+const $=id=>document.getElementById(id);
+const drop=$('drop'),file=$('file'),work=$('work'),note=$('note'),dlBtn=$('dl');
+let rows=[], cols=[], srcExt='', baseName='data', toFmt='json';
+
+window.addEventListener('pqstatus',e=>{ if(!e.detail){
+  document.querySelector('.chip[data-f="parquet"]').title='Parquet engine unavailable';
+}});
+
+drop.onclick=()=>file.click();
+$('again').onclick=()=>file.click();
+file.onchange=e=>{ if(e.target.files[0]) load(e.target.files[0]); };
+['dragover','dragenter'].forEach(ev=>drop.addEventListener(ev,e=>{e.preventDefault();drop.classList.add('drag');}));
+['dragleave','drop'].forEach(ev=>drop.addEventListener(ev,e=>{e.preventDefault();drop.classList.remove('drag');}));
+drop.addEventListener('drop',e=>{const f=e.dataTransfer.files[0];if(f)load(f);});
+
+function setNote(msg,kind){ note.className='note '+(kind||''); note.textContent=msg||''; if(!msg)note.className='note'; }
+function unionKeys(arr){ const s=[]; arr.forEach(r=>Object.keys(r).forEach(k=>{if(!s.includes(k))s.push(k);})); return s; }
+
+async function load(f){
+  setNote('');
+  baseName=f.name.replace(/\.[^.]+$/,'')||'data';
+  srcExt=(f.name.split('.').pop()||'').toLowerCase();
+  try{
+    if(['csv','tsv','txt','xls','xlsx'].includes(srcExt)){
+      const data=new Uint8Array(await f.arrayBuffer());
+      const wb=XLSX.read(data,{type:'array'});
+      const ws=wb.Sheets[wb.SheetNames[0]];
+      rows=XLSX.utils.sheet_to_json(ws,{defval:''});
+    } else if(srcExt==='json'){
+      let j=JSON.parse(await f.text());
+      if(Array.isArray(j)) rows=j.map(r=> (r&&typeof r==='object'&&!Array.isArray(r))?r:{value:r});
+      else if(j&&typeof j==='object') rows=Object.entries(j).map(([k,v])=>({key:k,value:typeof v==='object'?JSON.stringify(v):v}));
+      else rows=[{value:j}];
+    } else if(srcExt==='xml'){
+      rows=parseXML(await f.text());
+    } else if(srcExt==='parquet'){
+      if(!window.__pqReady) throw new Error('Parquet engine did not load — check your connection and reload.');
+      rows=await window.__pq.query({file:await f.arrayBuffer()});
+    } else { throw new Error('Unsupported file type ."'+srcExt+'".'); }
+
+    if(!rows||!rows.length) throw new Error('No rows found in that file.');
+    cols=unionKeys(rows);
+    showWork(f);
+  }catch(err){ work.classList.remove('show'); drop.style.display='block'; setNote('⚠ '+err.message,'err'); }
+}
+
+function parseXML(text){
+  const doc=new DOMParser().parseFromString(text,'application/xml');
+  if(doc.querySelector('parsererror')) throw new Error('That XML could not be parsed.');
+  const root=doc.documentElement;
+  const els=[...root.children];
+  if(!els.length) return [{value:root.textContent.trim()}];
+  return els.map(el=>{
+    const o={};
+    [...el.attributes].forEach(a=>o['@'+a.name]=a.value);
+    [...el.children].forEach(c=>{ o[c.tagName]=c.textContent.trim(); });
+    if(!el.children.length && ![...el.attributes].length) o[el.tagName||'value']=el.textContent.trim();
+    return o;
+  });
+}
+
+function showWork(f){
+  drop.style.display='none'; work.classList.add('show');
+  $('srcStamp').textContent=srcExt.toUpperCase();
+  $('fname').textContent=f.name;
+  $('fmeta').textContent=`${rows.length} rows · ${cols.length} columns`;
+  buildPreview();
+  // default target: pick something different from source
+  toFmt = (srcExt==='json')?'csv':'json';
+  document.querySelectorAll('.chip').forEach(c=>c.classList.toggle('on',c.dataset.f===toFmt));
+  dlBtn.disabled=false;
+}
+
+function buildPreview(){
+  const showCols=cols.slice(0,7), extra=cols.length-showCols.length;
+  let h='<table><thead><tr>'+showCols.map(c=>`<th>${esc(c)}</th>`).join('')+(extra>0?`<th>+${extra}</th>`:'')+'</tr></thead><tbody>';
+  rows.slice(0,5).forEach(r=>{ h+='<tr>'+showCols.map(c=>`<td>${esc(r[c]??'')}</td>`).join('')+(extra>0?'<td>…</td>':'')+'</tr>'; });
+  h+='</tbody></table>';
+  if(rows.length>5) h+=`<div class="peek-foot">showing 5 of ${rows.length} rows</div>`;
+  $('peek').innerHTML=h;
+}
+function esc(s){ return String(s).replace(/[<>&]/g,c=>({'<':'&lt;','>':'&gt;','&':'&amp;'}[c])); }
+
+document.querySelectorAll('.chip').forEach(c=>c.onclick=()=>{
+  toFmt=c.dataset.f;
+  document.querySelectorAll('.chip').forEach(x=>x.classList.toggle('on',x===c));
+  setNote('');
+});
+
+dlBtn.onclick=async()=>{
+  if(!rows.length) return;
+  try{
+    setNote('Converting…','ok');
+    const {blob,ext}=await build(toFmt);
+    const a=document.createElement('a'); a.href=URL.createObjectURL(blob); a.download=`${baseName}.${ext}`; a.click();
+    setNote(`✓ Saved ${baseName}.${ext}`,'ok');
+  }catch(err){ setNote('⚠ '+err.message,'err'); }
+};
+
+async function build(fmt){
+  if(fmt==='json') return { blob:new Blob([JSON.stringify(rows,null,2)],{type:'application/json'}), ext:'json' };
+  if(fmt==='xml')  return { blob:new Blob([toXML(rows)],{type:'application/xml'}), ext:'xml' };
+  if(fmt==='csv'||fmt==='txt'){
+    const ws=XLSX.utils.json_to_sheet(rows,{header:cols});
+    const out=XLSX.utils.sheet_to_csv(ws,{FS:fmt==='txt'?'\t':','});
+    return { blob:new Blob([out],{type:'text/plain'}), ext:fmt };
+  }
+  if(fmt==='xlsx'||fmt==='xls'){
+    const ws=XLSX.utils.json_to_sheet(rows,{header:cols});
+    const wb=XLSX.utils.book_new(); XLSX.utils.book_append_sheet(wb,ws,'Sheet1');
+    const buf=XLSX.write(wb,{type:'array',bookType:fmt});
+    return { blob:new Blob([buf],{type:'application/octet-stream'}), ext:fmt };
+  }
+  if(fmt==='parquet'){
+    if(!window.__pqReady) throw new Error('Parquet engine unavailable in this browser.');
+    const columnData=cols.map(name=>{
+      const data=rows.map(r=>{ const v=r[name]; return (v===undefined||v==='')?null:v; });
+      const allNum=data.every(v=>v===null||typeof v==='number'||(!isNaN(v)&&v!==''&&v!==null));
+      return { name, data: allNum? data.map(v=>v===null?null:Number(v)) : data.map(v=>v===null?null:String(v)) };
+    });
+    const buf=window.__pq.write({ columnData });
+    return { blob:new Blob([buf],{type:'application/octet-stream'}), ext:'parquet' };
+  }
+  throw new Error('Unknown target format.');
+}
+
+function toXML(rows){
+  let out='<?xml version="1.0" encoding="UTF-8"?>\n<dataset>\n';
+  rows.forEach(r=>{ out+='  <record>\n';
+    Object.keys(r).forEach(k=>{ let tag=String(k).replace(/[^A-Za-z0-9_]/g,'_'); if(/^[0-9]/.test(tag))tag='_'+tag; if(!tag)tag='field';
+      out+=`    <${tag}>${esc(r[k]??'')}</${tag}>\n`; });
+    out+='  </record>\n'; });
+  return out+'</dataset>\n';
+}
+</script>
+</body>
+</html>
